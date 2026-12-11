@@ -1,0 +1,97 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d25" />
+    <link rel="icon" href="/src/logo.svg" />
+    <title>Worm Toss — Court Clash</title>
+  </head>
+  <body>
+    <main id="game">
+      <div id="game-canvas" aria-label="Worm Toss 3D court" aria-describedby="instructions"></div>
+      <header>
+        <h1><img src="/src/logo.svg" alt="" /><span>Worm <em>Toss</em></span></h1>
+        <div class="scoreboard" aria-label="Score">
+          <div class="scores">
+            <span class="team you">You</span>
+            <div class="numbers"><strong id="player-score">0</strong><span>:</span><strong id="cpu-score">0</strong></div>
+            <span class="team cpu">CPU</span>
+          </div>
+          <div class="match-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5c0 5-2 7-5 7s-5-2-5-7zM7 5H3q0 7 6 7m8-7h4q0 7-6 7m-3 3v5m-4 0h8"/></svg>
+            First to <b id="goal">10</b>
+          </div>
+        </div>
+        <nav aria-label="Game controls">
+          <button id="sound" class="icon" aria-label="Mute sound" aria-pressed="false" title="Mute sound (M)">
+            <svg viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5z" fill="currentColor"/>
+              <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/></svg>
+          </button>
+          <button id="pause" class="icon" aria-label="Pause game" title="Pause (Esc)">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></svg>
+          </button>
+        </nav>
+      </header>
+
+      <div id="message" aria-live="polite"></div>
+      <div class="status-wrap">
+        <div id="charge" hidden><div><span id="power-bar"></span></div><b id="power"></b></div>
+        <div id="status" role="status">Your serve</div>
+        <div id="hold-clock" hidden role="timer" aria-label="Hold time remaining">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 4v4l3 1"/></svg>
+          <span></span>
+        </div>
+        <div id="rally" hidden></div>
+      </div>
+      <footer>
+        <button class="action" id="level" title="Change CPU difficulty">
+          <svg viewBox="0 0 24 24"><path d="M4 19v-3m7 3v-9m7 9V4" stroke-width="4"/></svg>
+          <span id="level-name">Normal</span>
+        </button>
+        <div class="hints">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+          <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg> Aim</div>
+          <div><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8H5M12 10h7"/><path d="M12 2a7 7 0 0 0-7 7v1h7z" fill="var(--aqua)" stroke="none"/></svg> Hold &amp; release to toss</div>
+        </div>
+        <div class="touch-hint">Tap near to move · Hold far to aim &amp; toss</div>
+        <button class="action" id="lab" title="Physics Lab" aria-label="Physics Lab">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 19a1.5 1.5 0 0 0 1.3 2h13.4a1.5 1.5 0 0 0 1.3-2l-6-9V3M8 14h8"/></svg>
+          <span>Physics Lab</span>
+        </button>
+      </footer>
+
+      <dialog id="menu" aria-labelledby="title">
+        <h2 id="title">Paused</h2>
+        <p id="result" hidden></p>
+        <section id="settings">
+          <fieldset>
+            <legend>CPU difficulty</legend>
+            <div class="options">
+              <label><input type="radio" name="difficulty" value="easy" />Easy</label>
+              <label><input type="radio" name="difficulty" value="normal" checked />Normal</label>
+              <label><input type="radio" name="difficulty" value="hard" />Hard</label>
+            </div>
+          </fieldset>
+          <details id="lab-panel">
+            <summary>Physics Lab</summary>
+            <label>Gravity <output for="gravity"></output><input id="gravity" type="range" min="7" max="18" step="0.5"></label>
+            <label>Toss power <output for="throwPower"></output><input id="throwPower" type="range" min="5" max="12" step="0.5"></label>
+            <label>Hold time <output for="holdTime"></output><input id="holdTime" type="range" min="0" max="8" step="1" aria-describedby="hold-hint"></label>
+            <small id="hold-hint">Toss before time runs out or the ball rolls off. Slide left for Off.</small>
+            <label>Catch tolerance <output for="catchTolerance"></output><input id="catchTolerance" type="range" min="0.35" max="0.95" step="0.01"></label>
+            <label>Move speed <output for="movementSpeed"></output><input id="movementSpeed" type="range" min="3" max="10" step="0.5"></label>
+            <button id="defaults">Reset physics</button>
+          </details>
+          <p id="instructions">Hold on the far half and release to toss. Charge up and aim wide to beat the CPU. Click or tap the gold ring to run there for a catch.</p>
+          <p class="keyboard">Move with WASD or arrows, aim with the mouse or IJKL, and hold then release left click or Space to toss.</p>
+        </section>
+        <div class="buttons">
+          <button id="resume">Resume</button>
+          <button id="restart">New match</button>
+        </div>
+      </dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
